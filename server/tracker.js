@@ -156,7 +156,7 @@ router.post('/timetable/log', requireAuth, async (req, res, next) => {
       } else if (existing) {
         if (existing.status === status) return { ok: true, changed: false };
         if (status === 'present') attendedDelta = 1;
-        else if (status === 'absent') attendedDelta = 0;
+        else if (status === 'absent') attendedDelta = -1;
         else attendedDelta = -1;
         await client.query('UPDATE session_logs SET status = $1 WHERE id = $2', [status, existing.id]);
       } else {
