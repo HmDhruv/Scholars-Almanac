@@ -1,0 +1,31 @@
+{
+  "name": "scholars-almanac",
+  "version": "2.0.0",
+  "description": "Scholar's Almanac — a web-based student progress, syllabus and attendance tracker with a Postgres backend and an AI study assistant.",
+  "private": true,
+  "type": "commonjs",
+  "main": "server/index.js",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "migrate": "node db/migrate.js",
+    "test": "node test/api.test.js && node test/tracker.test.js && node test/assistant.test.js && node test/dom.test.js",
+    "test:tracker": "node test/tracker.test.js"
+  },
+  "dependencies": {
+    "@neon/config": "^1.9.4",
+    "@neon/env": "^1.6.5",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "pg": "^8.12.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "embedded-postgres": "^18.4.0-beta.17",
+    "jsdom": "^30.1.3"
+  }
+}

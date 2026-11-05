@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scholar's Almanac — Student Progress, Syllabus &amp; Attendance Tracker</title>
+<meta name="description" content="Scholar's Almanac: a web-based student progress, syllabus and attendance tracker with a 75% attendance reckoner, GPA predictor, study planner and AI study assistant." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%238b2c2c'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%23f4ede0' font-family='Georgia'>SA</text></svg>" />
+</head>
+<body>
+
+<!-- ══════════════════════════ AUTH ══════════════════════════ -->
+<div class="auth-screen" id="authScreen" hidden>
+  <div class="auth-paper">
+    <div class="auth-mark">SA</div>
+    <p class="eyebrow">Est. MMXXV · New Horizon College of Engineering</p>
+    <h1 class="auth-title">Scholar's <em>Almanac</em></h1>
+    <p class="auth-tag">A web-based student progress, syllabus and attendance tracker — one ledger for every score, every syllabus line, and the margin beneath the 75% rule.</p>
+
+    <div class="auth-tabs" role="tablist">
+      <button class="auth-tab is-active" data-mode="login" type="button">Sign in</button>
+      <button class="auth-tab" data-mode="register" type="button">Create account</button>
+    </div>
+
+    <form id="authForm" autocomplete="on">
+      <div class="form-field">
+        <label for="auth_email">College email</label>
+        <input type="email" id="auth_email" name="email" autocomplete="email" placeholder="you@college.edu" required />
+      </div>
+      <div class="form-field">
+        <label for="auth_password">Password</label>
+        <input type="password" id="auth_password" name="password" autocomplete="current-password" placeholder="at least 6 characters" required minlength="6" />
+      </div>
+      <div class="form-field" id="roleField" hidden>
+        <label for="auth_role">Account type</label>
+        <select id="auth_role">
+          <option value="student">Student — keeps my own almanac</option>
+          <option value="faculty">Faculty — read the class roll</option>
+        </select>
+      </div>
+      <div class="form-field" id="codeField" hidden>
+        <label for="auth_code">Faculty code</label>
+        <input type="password" id="auth_code" placeholder="issued by your department" autocomplete="off" />
+      </div>
+      <p class="form-error" id="authError" role="alert"></p>
+      <button class="btn-primary btn-block" type="submit" id="authSubmit">Sign in</button>
+    </form>
+
+    <p class="auth-foot">Each student signs in to their own almanac. Your record is stored in your account — nobody else can read it.</p>
+  </div>
+  <div class="auth-aside" aria-hidden="true">
+    <div class="auth-aside-inner">
+      <p class="section-no">The register</p>
+      <h2>Three obligations.<br /><em>One book.</em></h2>
+      <ul class="auth-points">
+        <li><strong>Scores</strong> — sliders, grades and a live CGPA on a ten-point scale.</li>
+        <li><strong>Syllabus</strong> — sixteen curated course compendia, topic by topic.</li>
+        <li><strong>Attendance</strong> — exact counsel: how many classes you may skip, or must attend.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ ONBOARDING ══════════════════════ -->
+<div class="onboarding" id="onboarding" hidden>
+  <div class="onboarding-paper">
+    <header class="onboarding-header">
+      <div class="onboarding-mark">SA</div>
+      <div>
+        <p class="section-no" id="obStepNo">Step I</p>
+        <h1 class="onboarding-title">Welcome, <em>scholar</em>.</h1>
+      </div>
+    </header>
+
+    <!-- Step 1: particulars -->
+    <div class="onboarding-step is-active" data-step="1">
+      <p class="onboarding-lede">The pupil's particulars. Everything here appears on your student card and in every report.</p>
+      <div class="form-grid">
+        <div class="form-field full">
+          <label for="f_name">Full name</label>
+          <input type="text" id="f_name" placeholder="Adhi Anoop" />
+        </div>
+        <div class="form-field">
+          <label for="f_usn">USN / Roll number</label>
+          <input type="text" id="f_usn" placeholder="1NH24CD006" />
+        </div>
+        <div class="form-field">
+          <label for="f_semester">Semester</label>
+          <select id="f_semester">
+            <option>I</option><option>II</option><option selected>III</option><option>IV</option>
+            <option>V</option><option>VI</option><option>VII</option><option>VIII</option>
+          </select>
+        </div>
+        <div class="form-field full">
+          <label for="f_college">College</label>
+          <input type="text" id="f_college" placeholder="New Horizon College of Engineering" />
+        </div>
+        <div class="form-field">
+          <label for="f_degree">Degree</label>
+          <input type="text" id="f_degree" placeholder="Bachelor of Engineering" />
+        </div>
+        <div class="form-field">
+          <label for="f_programme">Programme</label>
+          <input type="text" id="f_programme" placeholder="Computer Science &amp; Engineering (Data Science)" />
+        </div>
+      </div>
+      <p class="form-error" id="obError1" role="alert"></p>
+      <button class="btn-primary" id="obNext" type="button">Continue</button>
+    </div>
+
+    <!-- Step 2: courses -->
+    <div class="onboarding-step" data-step="2">
+      <p class="onboarding-lede">The curriculum. Type any course, or quick-add from the chips — recognised courses arrive with a full module breakdown.</p>
+      <div class="course-input-row">
+        <input type="text" id="newCourseInput" placeholder="e.g. Operating Systems" />
+        <button class="btn-secondary" id="addCourseBtn" type="button">+ Add</button>
+      </div>
+      <div class="course-suggestions" id="courseChips"></div>
+      <div class="enrolled-courses" id="enrolledCourses"></div>
+      <p class="form-error" id="obError2" role="alert"></p>
+      <div class="onboarding-actions">
+        <button class="btn-ghost" id="obBack" type="button">← Back</button>
+        <button class="btn-primary" id="finishBtn" type="button" disabled>Open Almanac</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ APP ══════════════════════════ -->
+<div class="app" id="app" hidden>
+  <header class="topbar" id="topbar">
+    <a class="brand" href="#dashboard"><span class="brand-mark">SA</span><span class="brand-text">Scholar's <em>Almanac</em></span></a>
+    <nav class="nav" id="mainNav">
+      <a href="#dashboard" class="nav-link is-active">Dashboard</a>
+      <a href="#progress" class="nav-link">Progress</a>
+      <a href="#suggestions" class="nav-link">Suggestions</a>
+      <a href="#attendance" class="nav-link">Attendance</a>
+      <a href="#planner" class="nav-link">Planner</a>
+      <a href="#analytics" class="nav-link">Analytics</a>
+      <a href="#predictor" class="nav-link">Predictor</a>
+      <a href="#report" class="nav-link">Report</a>
+    </nav>
+    <div class="topbar-right">
+      <button class="btn-ghost btn-small" id="assistantOpen" type="button">✒️ Ask the assistant</button>
+      <div class="who" id="whoami"><span id="whoName">—</span><button class="linkish" id="signOut" type="button">Sign out</button></div>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu" type="button">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ── HERO ── -->
+    <section class="section section-hero" id="dashboard">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Vol. IV · <span id="heroSemester">Semester</span> Ledger</p>
+          <h1 class="hero-title">Every score, every syllabus line, and the margin beneath <em>seventy-five percent</em>.</h1>
+          <p class="hero-lede">The Scholar's Almanac keeps course marks, topic-level syllabus completion and the attendance reckoning in one hand-kept register — and now remembers them for you, semester after semester.</p>
+          <div class="hero-stats" id="heroStats">
+            <div class="stat"><span class="stat-label">CGPA</span><span class="stat-value" id="statCgpa">—</span><span class="stat-note" id="statCgpaNote">10-point scale</span></div>
+            <div class="stat"><span class="stat-label">Attendance</span><span class="stat-value" id="statAttendance">—</span><span class="stat-note" id="statAttendanceNote">against 75%</span></div>
+            <div class="stat"><span class="stat-label">Strongest</span><span class="stat-value stat-value-sm" id="statStrongest">—</span><span class="stat-note" id="statStrongestNote">highest score</span></div>
+            <div class="stat"><span class="stat-label">Needs attention</span><span class="stat-value stat-value-sm" id="statWeakest">—</span><span class="stat-note" id="statWeakestNote">lowest score</span></div>
+          </div>
+        </div>
+        <aside class="student-card" id="studentCard">
+          <p class="student-card-head">The Pupil</p>
+          <p class="student-name" id="scName">—</p>
+          <dl class="student-fields">
+            <div><dt>USN</dt><dd id="scUsn">—</dd></div>
+            <div><dt>College</dt><dd id="scCollege">—</dd></div>
+            <div><dt>Degree</dt><dd id="scDegree">—</dd></div>
+            <div><dt>Programme</dt><dd id="scProgramme">—</dd></div>
+            <div><dt>Semester</dt><dd id="scSemester">—</dd></div>
+            <div><dt>Courses</dt><dd id="scCourses">—</dd></div>
+          </dl>
+          <button class="btn-ghost btn-small" id="editProfile" type="button">Edit particulars</button>
+        </aside>
+      </div>
+      <div class="alert-rail" id="alertRail" aria-live="polite"></div>
+    </section>
+
+    <!-- ── PROGRESS ── -->
+    <section class="section" id="progress">
+      <header class="section-head">
+        <p class="section-no">Chapter I.</p>
+        <h2>Progress</h2>
+        <p class="section-lede">Each enrolled course, its current score, and how much of the syllabus has been walked. Drag a slider to record a new internal score; click a card to open its Compendium.</p>
+      </header>
+      <div class="subject-grid" id="subjectGrid"></div>
+      <div class="add-course">
+        <input type="text" id="addCourse" placeholder="Add another course…" />
+        <button class="btn-secondary" id="addCourseConfirm" type="button">Enrol</button>
+      </div>
+    </section>
+    </section>
+
+
+    <!-- ── SUGGESTIONS ── -->
+    <section class="section section-tinted" id="suggestions">
+      <header class="section-head">
+        <p class="section-no">Chapter II.</p>
+        <h2>Suggestions</h2>
+        <p class="section-lede">A tiered reading list, ordered by urgency: the subject you are furthest behind in is offered first, with the resources to close the gap.</p>
+      </header>
+      <div class="suggestion-list" id="suggestionFeed"></div>
+    </section>
+
+    <!-- ── ATTENDANCE ── -->
+    <section class="section" id="attendance">
+      <header class="section-head">
+        <p class="section-no">Chapter III.</p>
+        <h2>Attendance</h2>
+        <p class="section-lede">The ledger under the seventy-five percent rule. Above the line the almanac tells you how many classes you may afford to miss; below it, how many consecutive classes you must attend to recover.</p>
+      </header>
+
+      <div class="attend-grid">
+        <div class="card dial-card">
+          <div class="dial-wrap">
+            <svg class="dial" viewBox="0 0 240 240" role="img" aria-label="Overall attendance dial">
+              <circle class="dial-track" cx="120" cy="120" r="96" />
+              <circle class="dial-threshold" cx="120" cy="120" r="96" />
+              <circle class="dial-fill" id="dialFill" cx="120" cy="120" r="96" />
+            </svg>
+            <div class="dial-centre">
+              <span class="dial-value" id="dialValue">0%</span>
+              <span class="dial-caption">overall attendance</span>
+            </div>
+          </div>
+          <p class="dial-advice" id="dialAdvice">No classes recorded yet.</p>
+          <div class="dial-legend"><span class="legend-safe">at or above 75%</span><span class="legend-risk">below 75%</span></div>
+        </div>
+
+        <div class="card ledger-card">
+          <div class="card-head"><h3>The Ledger</h3><span class="pill" id="ledgerCount">0 courses</span></div>
+          <div class="ledger-scroll">
+            <table class="ledger">
+              <thead>
+                <tr><th>Course</th><th>Attended</th><th>Held</th><th>%</th><th>Counsel</th></tr>
+              </thead>
+              <tbody id="ledgerBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card reckon-card">
+        <div class="card-head">
+          <div><h3>Quick Reckoning</h3><p class="card-sub">Model a hypothetical stretch of classes without touching the ledger.</p></div>
+          <button class="btn-ghost btn-small" id="reckonUndo" type="button" disabled>⤺ Undo</button>
+        </div>
+        <div class="reckon-body">
+          <label class="field-inline">Course
+            <select id="reckonSubject"></select>
+          </label>
+          <div class="reckon-controls">
+            <button class="btn-secondary" id="reckonAttend" type="button">+ attended</button>
+            <button class="btn-ghost" id="reckonSkip" type="button">+ missed</button>
+            <button class="btn-ghost" id="reckonReset" type="button">reset</button>
+          </div>
+          <div class="reckon-readout" id="reckonReadout"></div>
+        </div>
+      </div>
+
+      <div class="card timetable-card" id="timetableCard">
+        <div class="card-head">
+          <div><h3>Weekly Timetable</h3><p class="card-sub">Set your week once, then tick each lecture as it happens — the ledger follows your real classes.</p></div>
+          <span class="pill" id="ttTodayPill">—</span>
+        </div>
+        <form class="timetable-form" id="timetableForm">
+          <select id="ttSubject" aria-label="Course"><option value="">Choose a course…</option></select>
+          <select id="ttDay" aria-label="Day">
+            <option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option>
+            <option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option>
+            <option value="0">Sunday</option>
+          </select>
+          <input type="time" id="ttStart" value="09:00" aria-label="Starts" />
+          <input type="time" id="ttEnd" value="10:00" aria-label="Ends" />
+          <input type="text" id="ttLabel" placeholder="Lecture / Lab (optional)" maxlength="60" />
+          <button class="btn-secondary" type="submit">Add to week</button>
+        </form>
+        <div class="timetable-grid" id="timetableGrid"></div>
+        <div class="today-block">
+          <p class="today-head" id="todayHead">Today</p>
+          <ul class="today-list" id="todayList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PLANNER ── -->
+    <section class="section section-tinted" id="planner">
+      <header class="section-head">
+        <p class="section-no">Chapter IV.</p>
+        <h2>Study Planner &amp; Countdown</h2>
+        <p class="section-lede">Exam dates tick down; study tasks accumulate. Keep the calendar beside the ledger so preparation and attendance are planned together.</p>
+      </header>
+
+      <form class="planner-form" id="plannerForm">
+        <input type="text" id="plannerTitle" placeholder="Revise deadlock detection" required />
+        <select id="plannerKind">
+          <option value="task">Study task</option>
+          <option value="exam">Exam</option>
+        </select>
+        <select id="plannerSubject"><option value="">No course</option></select>
+        <input type="date" id="plannerDate" />
+        <button class="btn-secondary" type="submit">Add</button>
+      </form>
+
+      <div class="countdown-row" id="examCountdowns"></div>
+      <ul class="task-list" id="taskList"></ul>
+
+      <div class="card study-card" id="studyCard">
+        <div class="card-head">
+          <div><h3>Study Log &amp; Streak</h3><p class="card-sub">Minutes counted per day, so preparation shows up beside attendance.</p></div>
+          <span class="pill" id="streakPill">—</span>
+        </div>
+        <form class="study-form" id="studyForm">
+          <input type="number" id="studyMinutes" min="1" max="1440" placeholder="Minutes" required />
+          <select id="studySubject" aria-label="Course"><option value="">Whole semester</option></select>
+          <input type="text" id="studyNote" placeholder="What did you work on? (optional)" maxlength="80" />
+          <button class="btn-secondary" type="submit">Log study time</button>
+        </form>
+        <div class="study-stats" id="studyStats"></div>
+        <ul class="study-list" id="studyList"></ul>
+      </div>
+    </section>
+
+    <!-- ── ANALYTICS ── -->
+    <section class="section" id="analytics">
+      <header class="section-head">
+        <p class="section-no">Chapter V.</p>
+        <h2>Analytics</h2>
+        <p class="section-lede">A daily snapshot of every subject is kept, so progress becomes a line rather than a single number. The dashed rule marks the 75% threshold.</p>
+      </header>
+
+      <div class="chart-grid">
+        <div class="card chart-card">
+          <div class="card-head"><h3>Attendance over time</h3><span class="pill" id="attendRange">—</span></div>
+          <svg class="chart" id="attendChart" viewBox="0 0 720 280" preserveAspectRatio="none" role="img" aria-label="Attendance trend"></svg>
+        </div>
+        <div class="card chart-card">
+          <div class="card-head"><h3>Scores &amp; CGPA</h3><span class="pill" id="scoreRange">—</span></div>
+          <svg class="chart" id="scoreChart" viewBox="0 0 720 280" preserveAspectRatio="none" role="img" aria-label="Score trend"></svg>
+          <div class="chart-legend" id="scoreLegend"></div>
+        </div>
+        <div class="card chart-card">
+          <div class="card-head"><h3>Syllabus completion</h3><span class="pill" id="syllabusPill">—</span></div>
+          <svg class="chart" id="syllabusChart" viewBox="0 0 720 280" preserveAspectRatio="none" role="img" aria-label="Syllabus completion trend"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PREDICTOR ── -->
+    <section class="section section-tinted" id="predictor">
+      <header class="section-head">
+        <p class="section-no">Chapter VI.</p>
+        <h2>Grade Predictor</h2>
+        <p class="section-lede">Name the CGPA you want at the end of the semester. The almanac works backwards through the final examination's weightage to the mark each subject now requires.</p>
+      </header>
+
+      <div class="predict-controls">
+        <label class="field-block">Target CGPA
+          <input type="number" id="targetGpa" min="0" max="10" step="0.1" value="8.0" />
+        </label>
+        <label class="field-block">Final exam weightage
+          <input type="range" id="finalWeight" min="20" max="80" step="5" value="60" />
+          <span class="range-readout" id="finalWeightReadout">60%</span>
+        </label>
+        <button class="btn-secondary" id="predictRun" type="button">Compute</button>
+      </div>
+      <div class="predict-summary" id="predictSummary"></div>
+      <div class="predict-table-wrap">
+        <table class="ledger predict-table">
+          <thead><tr><th>Course</th><th>Now</th><th>Grade</th><th>Required in finals</th><th>Standing</th></tr></thead>
+          <tbody id="predictBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── REPORT ── -->
+    <section class="section" id="report">
+      <header class="section-head">
+        <p class="section-no">Chapter VII.</p>
+        <h2>Progress Report</h2>
+        <p class="section-lede">A transcript-style record of this semester — attendance counsel per course, CGPA, syllabus and study time — ready to print, save as PDF, or hand in. The backup file restores everything into any account.</p>
+      </header>
+      <div class="report-actions">
+        <button class="btn-primary" id="printReport" type="button">Print / save as PDF</button>
+        <a class="btn-secondary" id="downloadBackup" href="/api/backup" download>Download backup (.json)</a>
+        <label class="btn-ghost restore-label">Restore a backup<input type="file" id="restoreFile" accept="application/json,.json" hidden /></label>
+      </div>
+      <div id="reportSheet" class="report-sheet" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Scholar's Almanac — a web-based student progress, syllabus and attendance tracker. Built with HTML, CSS and vanilla JavaScript over a Postgres record.</p>
+    <p class="foot-meta" id="footMeta">—</p>
+  </footer>
+</div>
+
+<!-- ══════════════════════ FACULTY ROLL ══════════════════════ -->
+<div class="app" id="facultyScreen" hidden>
+  <header class="topbar">
+    <span class="brand"><span class="brand-mark">SA</span><span class="brand-text">Scholar's <em>Almanac</em> · Faculty</span></span>
+    <div class="topbar-right">
+      <button class="btn-ghost btn-small" id="facultyRefresh" type="button">↻ Refresh roll</button>
+      <div class="who"><span id="facultyName">—</span><button class="linkish" id="facultySignOut" type="button">Sign out</button></div>
+    </div>
+  </header>
+  <main>
+    <section class="section section-hero" id="classRoll">
+      <header class="section-head">
+        <p class="section-no">The Register</p>
+        <h2>Class Attendance Roll</h2>
+        <p class="section-lede">Every student account, measured against the seventy-five percent rule. Names are listed shortest-attendance first; the almanac never shows an individual's marks to a faculty account.</p>
+      </header>
+      <div class="hero-stats" id="classStats">
+        <div class="stat"><span class="stat-label">Students</span><span class="stat-value" id="clsTotal">—</span><span class="stat-note">on the roll</span></div>
+        <div class="stat"><span class="stat-label">Below 75%</span><span class="stat-value" id="clsShort">—</span><span class="stat-note">need a word</span></div>
+        <div class="stat"><span class="stat-label">Class average</span><span class="stat-value" id="clsAvg">—</span><span class="stat-note">attendance</span></div>
+        <div class="stat"><span class="stat-label">Clear</span><span class="stat-value" id="clsClear">—</span><span class="stat-note">above the line</span></div>
+      </div>
+      <div class="card">
+        <div class="ledger-scroll">
+          <table class="ledger">
+            <thead><tr><th>Student</th><th>USN</th><th>Programme</th><th>Courses</th><th>Attended</th><th>Held</th><th>%</th><th>CGPA</th><th>Syllabus</th><th>Standing</th></tr></thead>
+            <tbody id="classBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ══════════════════════ COURSE DRAWER ══════════════════════ -->
+<div class="drawer-scrim" id="drawerScrim" hidden></div>
+<aside class="drawer" id="courseDrawer" aria-hidden="true">
+  <div class="drawer-hero">
+    <button class="drawer-close" id="drawerClose" type="button" aria-label="Close">✕</button>
+    <span class="drawer-symbol" id="drawerSymbol">📘</span>
+    <div class="drawer-hero-text">
+      <p class="section-no">Course Compendium</p>
+      <h2 id="drawerTitle">—</h2>
+      <p class="drawer-desc" id="drawerDesc"></p>
+    </div>
+  </div>
+  <div class="drawer-stats" id="drawerStats"></div>
+  <div class="drawer-progress"><span class="bar"><i id="drawerBar" style="width:0%"></i></span><span class="bar-label" id="drawerBarLabel">0%</span></div>
+
+  <div class="drawer-body">
+    <div class="drawer-main">
+      <h3 class="drawer-section-title">Syllabus</h3>
+      <div class="modules" id="modulesList"></div>
+      <h3 class="drawer-section-title">Notes</h3>
+      <textarea id="drawerNotes" placeholder="Personal notes for this course — formulas, doubts, dates…"></textarea>
+      <p class="note-saved" id="noteSaved" hidden>Saved.</p>
+    </div>
+    <aside class="drawer-aside">
+      <h3 class="drawer-section-title">Resources</h3>
+      <div class="resources" id="drawerResources"></div>
+      <div class="drawer-attendance" id="drawerAttendance"></div>
+    </aside>
+  </div>
+</aside>
+
+<!-- ══════════════════════ ASSISTANT ══════════════════════ -->
+<button class="fab" id="assistantFab" type="button" aria-label="Open the study assistant">✒️</button>
+
+<aside class="assistant" id="assistantPanel" aria-hidden="true" aria-label="Study assistant">
+  <header class="assistant-head">
+    <div>
+      <p class="section-no">The Tutor</p>
+      <h3>Study Assistant</h3>
+    </div>
+    <div class="assistant-head-actions">
+      <button class="btn-ghost btn-small" id="assistantClear" type="button">Clear</button>
+      <button class="drawer-close" id="assistantClose" type="button" aria-label="Close assistant">✕</button>
+    </div>
+  </header>
+
+  <div class="assistant-setup" id="assistantSetup" hidden>
+    <p class="assistant-setup-title">The assistant needs an API key.</p>
+    <p>Add <code>AI_API_KEY</code> to <code>.env</code> in the project (with <code>AI_BASE_URL</code> and <code>AI_MODEL</code> if you use another OpenAI-compatible provider), then restart the server.</p>
+    <p class="assistant-setup-note">The key stays on the server — it is never sent to the browser.</p>
+  </div>
+
+  <div class="assistant-messages" id="assistantMessages"></div>
+
+  <div class="assistant-chips" id="assistantChips">
+    <button class="chip" type="button">How do I get my attendance back above 75%?</button>
+    <button class="chip" type="button">Plan my week around my weakest subject</button>
+    <button class="chip" type="button">What do I need in the finals for an 8.0 CGPA?</button>
+    <button class="chip" type="button">Which syllabus topics are most overdue?</button>
+  </div>
+
+  <form class="assistant-form" id="assistantForm">
+    <textarea id="assistantInput" rows="2" placeholder="Ask about your attendance, syllabus, marks or study plan…" aria-label="Message the assistant"></textarea>
+    <button class="btn-primary btn-small" type="submit" id="assistantSend">Send</button>
+  </form>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

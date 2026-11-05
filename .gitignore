@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.local
+.env*.local
+*.log
+server.log
+.server.pid
+.server.log
+.pglocal/
+.DS_Store
+.neon
+
+.agents/
+skills-lock.json
